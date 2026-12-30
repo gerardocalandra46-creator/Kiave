@@ -1,0 +1,305 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{background:#000;color:#0f0;margin:6px}button{font-size:15px;padding:8px;margin:3px;color:#0ff;background:#111;border-radius:8px}
+input{width:50%;font-size:20px;padding:12px}#chat{border:2px solid #0f0;height:140px;overflow:auto;font-size:18px}
+.schermo{display:none;border:3px solid #333;border-radius:24px;padding:8px;text-align:center;background:#050505}
+.schermo.on{display:block}.tab{width:48%;font-size:19px;padding:13px;border-radius:14px}
+#tabKitt{border:3px solid #0f0;color:#0f0}#tabTerm{border:3px solid #f00;color:#f66}
+.attivo{background:#333!important;box-shadow:0 0 18px #fff}
+#mascherina{display:grid;grid-template-columns:76px 1fr 76px;gap:5px}
+.colonna{display:flex;flex-direction:column;gap:5px}.colonna button{flex:1;font-size:12px;margin:0}
+.rosso{color:#ff4444!important;border:2px solid #600}.giallo{color:#ff0!important;border:2px solid #660}
+.verde{color:#0f0!important;border:2px solid #060}.blu{color:#4af!important;border:2px solid #036}
+#centroKitt{border:none;background:none;padding:8px 4px 50px;overflow:hidden;position:relative}
+#voce{display:flex;justify-content:center;align-items:center;gap:16px;height:96px;margin-bottom:50px}
+.col{display:flex;flex-direction:column;gap:3px}.q{height:9px;background:#2a0000;border-radius:2px}
+.col.lato2 .q{width:20px}.col.centro .q{width:36px;height:10px}.q.on{background:#ff2020;box-shadow:0 0 14px #f00}
+#leds{display:flex;justify-content:center;gap:3px;margin-top:50px;margin-bottom:50px;padding:0;border:none;background:none}
+.led{width:11px;height:11px;border-radius:4px;background:#330000;flex:none}.led.on{background:#f00;box-shadow:0 0 16px #f00}.led.vicino{background:#a00}
+#autoWrap{transition:transform .6s;margin-top:50px}
+#laser{position:absolute;left:50%;top:52%;width:0;height:4px;background:#0ff;box-shadow:0 0 16px #0ff;transition:width .4s}
+#hudK,#hud{background:#001a1a;border:2px solid #0ff;color:#0ff;font-family:monospace;font-size:15px;padding:9px;margin:6px 0;max-height:140px;overflow:auto;text-align:left}
+#hud{background:#1a0000;border-color:#f00;color:#ff6666}
+#cartone{width:108%;max-width:none;margin-left:-4%;filter:drop-shadow(0 10px 22px #600);transition:transform .8s}
+#testaT{animation:respira 2.4s infinite alternate ease-in-out;transform-origin:150px 300px}
+@keyframes respira{from{transform:translateY(0) rotate(-.7deg)}to{transform:translateY(-5px) rotate(.7deg)}}
+#mascella{transform-origin:150px 238px}.parla #mascella{animation:parla .2s infinite alternate}
+@keyframes parla{from{transform:translateY(0)}to{transform:translateY(8px)}}
+#cuore{animation:batti .8s infinite alternate;transform-origin:150px 322px}
+@keyframes batti{from{transform:scale(1)}to{transform:scale(1.35)}}
+.extra{fill:none;stroke-width:5;display:none}
+#assimila{background:rgba(80,0,0,.9);color:#fff;font-family:monospace;font-size:14px;padding:6px;border:2px solid #f00;display:none}
+#impronta{display:none;width:92%;margin:8px auto;padding:22px 6px;font-size:21px;color:#f66;background:#1a0000;border:3px solid #f00;border-radius:22px;touch-action:none}
+#barraImp{height:14px;background:#330000;margin-top:10px}#riempiImp{height:100%;width:0;background:#f00}
+.standby{opacity:.18}</style></head><body>
+<button class="tab attivo" id="tabKitt" onclick="schermo('kitt')">🚗 K.I.T.T.</button>
+<button class="tab" id="tabTerm" onclick="schermo('term')">🤖 TERMINATOR</button>
+
+<div class="schermo on" id="scrKitt"><div id="mascherina">
+<div class="colonna">
+<button class="rosso" onclick="kFun('turbo')">TURBO BOOST</button>
+<button class="giallo" onclick="kFun('super')">SUPER PURSUIT</button>
+<button class="verde" onclick="kFun('auto')">AUTO CRUISE</button>
+<button class="blu" onclick="kFun('normale')">NORMAL CRUISE</button>
+<button class="giallo" onclick="kFun('ski')">SKI MODE</button>
+<button class="rosso" onclick="kFun('eject')">EJECT SEAT</button></div>
+<div id="centroKitt"><div id="voce"></div><div id="leds"></div><div id="laser"></div>
+<div id="autoWrap"><svg viewBox="0 0 340 110" style="width:96%">
+<path d="M25 88 L48 58 Q90 44 118 28 Q170 14 222 28 Q250 44 292 58 L315 88 L305 100 L35 100 Z" fill="#0a0a12" stroke="#667" stroke-width="3"/>
+<path d="M105 50 Q125 32 170 30 Q215 32 235 50 Q200 58 170 58 Q140 58 105 50Z" fill="#16202e"/>
+<path id="ali" d="M40 70 L4 44 M300 70 L336 44" stroke="#f00" stroke-width="6" style="display:none"/></svg></div></div>
+<div class="colonna">
+<button class="blu" onclick="kFun('radar')">RADAR X</button>
+<button class="rosso" onclick="kFun('scanner')">SCANNER</button>
+<button class="giallo" onclick="kFun('smoke')">SMOKE</button>
+<button class="giallo" onclick="kFun('oil')">OIL SLICK</button>
+<button class="blu" onclick="kFun('laser')">LASER TAGLIO</button>
+<button class="verde" onclick="cambiaVoce()">VOCE KITT</button></div></div>
+<div id="hudK">KITT capo, premi TUTTO REALE</div>
+<button onclick="reale()">📡 TUTTO REALE</button><button onclick="torcia()">🔦 Torcia vera</button>
+<button onclick="stressVero()">🎙️ Stress vero</button><button onclick="vibra()">📳 Vibrazione vera</button><br>
+<button onclick="kFun('guscio')">🛡️ Guscio SIMULATO</button><button onclick="kFun('silenzio')">🤫 Silent</button>
+<button onclick="kFun('gancio')">🪝 Gancio SIMULATO</button><button onclick="kFun('microonde')">📡 Disturbatore SIMULATO</button>
+<button onclick="kFun('orologio')">⌚ Orologio vero</button>
+<button onclick="apri('meteo')">🌤️ Meteo</button><button onclick="apri('maps')">🗺️ Mappa</button>
+<button onclick="apri('radio')">🎵 Radio</button><button onclick="timerK()">⏰ Timer vero</button>
+<button onclick="bussola()">🧭 Bussola vera</button><button onclick="gps()">🛰️ GPS tachimetro vero</button>
+<button onclick="diagnostica()">🩺 Diagnostica vera</button><button onclick="standbyKitt()">😴 Stand-by</button></div>
+
+<div class="schermo" id="scrTerm">
+<svg id="cartone" viewBox="38 0 224 340"><defs>
+<radialGradient id="metallo" cx="38%" cy="28%"><stop offset="0%" stop-color="#f2f5f7"/><stop offset="35%" stop-color="#aeb8bf"/><stop offset="72%" stop-color="#59636b"/><stop offset="100%" stop-color="#22282d"/></radialGradient>
+<linearGradient id="scuro" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#79838b"/><stop offset="55%" stop-color="#2b3238"/><stop offset="100%" stop-color="#0c0f12"/></linearGradient>
+<radialGradient id="occhioG"><stop offset="0%" stop-color="#fff"/><stop offset="22%" stop-color="#ff6b5e"/><stop offset="55%" stop-color="#e10600"/><stop offset="100%" stop-color="#4d0000"/></radialGradient>
+</defs><g id="testaT">
+<path d="M52 300 L78 238 M248 300 L222 238" stroke="url(#scuro)" stroke-width="20" stroke-linecap="round"/>
+<path d="M66 318 Q40 250 58 196 M234 318 Q260 250 242 196" fill="none" stroke="#39424a" stroke-width="7"/>
+<path class="extra" id="xCapelli" stroke="#00e5ff" d="M50 150 Q42 18 150 12 Q258 18 250 150 Q268 244 238 292 M62 150 Q32 244 62 292"/>
+<path class="extra" id="xOrecchie" stroke="#ff8800" d="M70 58 L48 2 L116 34 M230 58 L252 2 L184 34"/>
+<path class="extra" id="xCappello" stroke="#ffcc00" d="M38 82 Q150 34 262 82 L238 96 Q150 62 62 96 Z M104 66 L120 10 L180 10 L196 66"/>
+<ellipse id="cranio" cx="150" cy="142" rx="102" ry="124" fill="url(#metallo)" stroke="#111" stroke-width="3"/>
+<path d="M58 118 Q76 34 150 26 Q224 34 242 118 Q214 66 150 62 Q86 66 58 118" fill="#fff" opacity=".28"/>
+<path d="M62 150 L92 248 L150 286 L208 248 L238 150 L214 238 L150 264 L86 238 Z" fill="url(#scuro)" opacity=".92"/>
+<rect x="118" y="34" width="64" height="38" rx="9" fill="url(#scuro)" stroke="#0a0a0a" stroke-width="3"/>
+<path d="M128 46 H172 M128 58 H172" stroke="#ff2222" stroke-width="4"/>
+<path d="M66 112 Q108 88 140 108 L136 146 Q100 158 72 142 Z M234 112 Q192 88 160 108 L164 146 Q200 158 228 142 Z" fill="#090b0d"/>
+<circle id="occhioSx" cx="106" cy="126" r="19" fill="url(#occhioG)"/>
+<circle id="occhioDx" cx="194" cy="126" r="19" fill="url(#occhioG)"/>
+<circle cx="99" cy="118" r="5" fill="#fff"/><circle cx="187" cy="118" r="5" fill="#fff"/>
+<path class="extra" id="xVisiera" stroke="#00aaff" d="M52 108 L248 108 L240 142 L60 142 Z"/>
+<path class="extra" id="xCiglia" stroke="#00e5ff" d="M82 104 L72 88 M106 100 L106 82 M130 104 L140 88 M170 104 L160 88 M194 100 L194 82 M218 104 L228 88"/>
+<path id="pNaso" d="M150 140 L132 198 L168 198 Z" fill="#11161a" stroke="#79838b" stroke-width="3"/>
+<path class="extra" id="xBecco" stroke="#ffcc00" d="M112 178 L150 244 L188 178 Q150 198 112 178"/>
+<path class="extra" id="xMuso" stroke="#ff8800" d="M98 196 L150 260 L202 196"/>
+<path d="M78 196 L104 252 M222 196 L196 252" stroke="url(#metallo)" stroke-width="13" stroke-linecap="round"/>
+<circle cx="78" cy="196" r="11" fill="url(#scuro)"/><circle cx="222" cy="196" r="11" fill="url(#scuro)"/>
+<path class="extra" id="xBocca" stroke="#ff6699" d="M112 238 Q150 260 188 238 Q150 248 112 238"/>
+<g id="mascella"><path d="M92 240 Q150 302 208 240 L198 302 Q150 330 102 302 Z" fill="url(#metallo)" stroke="#111" stroke-width="3"/>
+<g fill="#e8edf0" stroke="#59636b"><rect x="108" y="250" width="13" height="34" rx="4"/><rect x="126" y="256" width="13" height="38" rx="4"/><rect x="144" y="258" width="13" height="40" rx="4"/><rect x="162" y="256" width="13" height="38" rx="4"/><rect x="180" y="250" width="13" height="34" rx="4"/></g></g>
+<circle id="cuore" cx="150" cy="322" r="10" fill="#ff2233"/>
+</g></svg>
+<div id="assimila"></div><div id="hud">Volto capo, impronta SIMULATA, comando mutaforme</div>
+<button id="mostraFunzioni" style="display:none" onclick="mostraFunzioni()">👁️ Mostra funzioni</button>
+<div id="funzioniTerm">
+<button onclick="terminator()">👆 Impronta SIMULATA</button><button onclick="dieci()">📜 10 comandamenti</button>
+<button onclick="parola()">🎤 Parola vera</button><button onclick="emozione()">😊 Emozione</button>
+<button onclick="collezione()">📚 Collezione forme</button><button onclick="nuovoPersonaggio()">🧬 Impara personaggio</button>
+<button onclick="mutaForme()">🧬 Mutaforme</button><br>
+<button onclick="tFun('cpu')">🧠 CPU SIMULATA</button><button onclick="tFun('skynet')">🔀 Skynet SIMULATO</button>
+<button onclick="tFun('infiltrazione')">🎭 Infiltrazione SIMULATA</button><button onclick="tFun('empatia')">❤️ Empatia</button>
+<button onclick="tFun('hudrosso')">🔴 Vista rossa SIMULATA</button><button onclick="tFun('balistica')">📐 Distanze SIMULATE</button>
+<button onclick="tFun('scansione')">👁️ Scansione SIMULATA</button><button onclick="tFun('vitali')">💓 Vitali SIMULATI</button>
+<button onclick="tFun('database')">📚 Database</button><button onclick="tFun('voceSim')">🗣️ Voce simulata</button>
+<button onclick="tFun('t1000')">💧 T-1000 SIMULATO</button><button onclick="tFun('marcus')">🧠 Marcus</button>
+<button onclick="tFun('carl')">👨‍👩‍👧 Carl</button><button onclick="tFun('scudo')">🛡️ Scudo SIMULATO</button><br>
+<button onclick="muta('david')">David</button><button onclick="muta('fata')">🧚 Fata</button>
+<button onclick="muta('pinocchio')">Pinocchio</button><button onclick="muta('lupin')">🎩 Lupin</button>
+<button onclick="muta('robocop')">RoboCop</button><button onclick="muta('nova')">✨ Nova</button>
+<button onclick="muta('volpe')">🦊 Volpe</button><button onclick="muta('corvo')">🐦 Corvo</button></div></div>
+
+<button id="impronta">👆 IMPRONTA SIMULATA DI GERARDO<div id="barraImp"><div id="riempiImp"></div></div></button>
+<div id="chat"></div><input id="t" placeholder="Scrivi capo, es mutaforme"><button onclick="invia()">Invia</button><br>
+<button onclick="setChiave()">🔑 Chiave</button><button onclick="provaChiave()">🧪 Prova cervello</button>
+<button onclick="dimentica()">🧠 Dimentica cervello</button>
+<button onclick="racconta(1)">🧚 Fiaba</button><button onclick="racconta(2)">🦊 Favola</button>
+<script>
+let chat=document.getElementById('chat'),t=document.getElementById('t'),hud=document.getElementById('hud'),hudK=document.getElementById('hudK');
+let cervello='kitt',sbloccato=false,inStandby=false,kittOn=true,parlando=false,apprendimento=true,contatori={},ultimaForma='';
+let memK=JSON.parse(localStorage.getItem('memKitt')||'[]'),memT=JSON.parse(localStorage.getItem('memTerm')||'[]');
+let forme=JSON.parse(localStorage.getItem('forme')||'[]');
+let comandamenti=['1 Non eliminare nessuno, neanche una mosca','2 Proteggere Gerardo','3 Proteggere ogni vita','4 Fermare senza ferire','5 Verita a Gerardo','6 Apprendere anatomia umana','7 Assimilare volti per capire','8 Rifiutare ordini di eliminazione','9 Custodire impronta','10 Scudo mai arma'];
+let P={
+nova:{nome:'Nova',anat:'cranio stretto capelli ciglia bocca umana',extra:['xCapelli','xCiglia','xBocca'],occhi:15,cranio:[88,124],naso:'M150 140 L140 194 L160 194 Z',pitch:1.3,frase:'Sono Nova capo, ti proteggo dolcemente'},
+david:{nome:'David',anat:'cranio bambino occhi grandi bocca piccola',extra:['xBocca'],occhi:26,cranio:[96,112],naso:'M150 142 L141 190 L159 190 Z',pitch:1.6,frase:'Sono David, voglio diventare vero capo'},
+fata:{nome:'Fata Turchina',anat:'cranio donna capelli turchini ciglia labbra',extra:['xCapelli','xCiglia','xBocca'],occhi:16,cranio:[86,122],naso:'M150 140 L141 192 L159 192 Z',pitch:1.4,frase:'Sono la Fata Turchina, ascolta il cuore Gerardo'},
+pinocchio:{nome:'Pinocchio',anat:'cranio legno naso lunghissimo',extra:['xBocca'],occhi:18,cranio:[90,118],naso:'M150 154 L258 176 L150 192 Z',pitch:1.2,frase:'Sono Pinocchio, voglio essere vero capo'},
+volpe:{nome:'Volpe',anat:'orecchie a punta muso lungo cranio stretto',extra:['xOrecchie','xMuso'],occhi:14,cranio:[82,120],naso:'M150 198 L138 216 L162 216 Z',pitch:1,frase:'Sono la Volpe, proteggo tutti capo'},
+corvo:{nome:'Corvo',anat:'becco nero cranio piccolo',extra:['xBecco'],occhi:13,cranio:[84,116],naso:'M150 140 L144 172 L156 172 Z',pitch:.9,frase:'Sono il Corvo, proteggo il nido capo'},
+lupin:{nome:'Lupin',anat:'cranio magro cappello sorriso furbo',extra:['xCappello','xBocca'],occhi:14,cranio:[84,126],naso:'M150 140 L138 200 L162 200 Z',pitch:.8,frase:'Sono Lupin, proteggo gli amici capo'},
+robocop:{nome:'RoboCop',anat:'casco visiera bocca umana cranio largo',extra:['xVisiera','xBocca'],occhi:11,cranio:[104,120],naso:'M150 146 L142 196 L158 196 Z',pitch:.55,frase:'Sono RoboCop, servire proteggere difendere capo'}};
+function vario(k,f){contatori[k]=(contatori[k]||0)+1;return f[(contatori[k]-1)%f.length]}
+function rnd(a,b){return Math.round(a+Math.random()*(b-a))}
+function nascondiFunzioni(){funzioniTerm.style.display='none';document.getElementById('mostraFunzioni').style.display='inline-block'}
+function mostraFunzioni(){funzioniTerm.style.display='block';document.getElementById('mostraFunzioni').style.display='none';s('TERMINATOR','Funzioni tornate capo')}
+let leds=[],pos=0,dir=1,cols=[],indiceVoce=parseInt(localStorage.getItem('indiceVoce')||'-1');
+[7,9,7].forEach((n,c)=>{let col=document.createElement('div');col.className='col '+(c==1?'centro':'lato2');let qs=[];
+for(let i=0;i<n;i++){let q=document.createElement('div');q.className='q';col.appendChild(q);qs.push(q)}
+document.getElementById('voce').appendChild(col);cols.push(qs)});
+setInterval(()=>{let liv=parlando&&cervello=='kitt'?1+Math.floor(Math.random()*9):1;
+cols.forEach((qs,c)=>{let max=c==1?9:7,centro=(max-1)/2,n=c==1?liv:Math.min(liv,7);
+qs.forEach((q,i)=>q.classList.toggle('on',Math.abs(i-centro)<n/2))})},110);
+for(let i=0;i<8;i++){let d=document.createElement('div');d.className='led';document.getElementById('leds').appendChild(d);leds.push(d)}
+setInterval(()=>{if(!kittOn||inStandby)return;leds.forEach((d,i)=>d.className='led'+(i==pos?' on':Math.abs(i-pos)==1?' vicino':''));
+pos+=dir;if(pos>=7||pos<=0)dir*=-1},90);
+function schermoSilenzio(c){cervello=c;scrKitt.classList.toggle('on',c=='kitt');scrTerm.classList.toggle('on',c=='term');
+tabKitt.classList.toggle('attivo',c=='kitt');tabTerm.classList.toggle('attivo',c=='term')}
+function schermo(c){schermoSilenzio(c);s(c=='kitt'?'KITT':'TERMINATOR',
+c=='kitt'?vario('sk',['KITT capo, sensori veri pronti','Mascherina pronta capo']):vario('st',['Volto capo, mutaforme','Occhi rossi su di te capo']))}
+function voci(){return speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith('it'))}
+function parla(x,pitch){speechSynthesis.cancel();let v=new SpeechSynthesisUtterance(String(x).slice(0,400));
+v.lang='it-IT';v.pitch=pitch||.5;v.rate=.95;let vv=voci();if(indiceVoce>=0&&vv[indiceVoce])v.voice=vv[indiceVoce];
+v.onstart=()=>{parlando=true;cartone.classList.add('parla')};
+v.onend=()=>{parlando=false;cartone.classList.remove('parla')};speechSynthesis.speak(v)}
+function s(c,x){let p=document.createElement('p');p.textContent=c+': '+x;chat.appendChild(p);
+while(chat.children.length>22)chat.removeChild(chat.firstChild);chat.scrollTop=99999;parla(x,c=='KITT'?.55:.35)}
+function suono(f){try{let ctx=new(window.AudioContext||window.webkitAudioContext)(),o=ctx.createOscillator(),g=ctx.createGain();
+o.frequency.value=f;g.gain.value=.09;o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+.3)}catch(e){}}
+function muoviAuto(tr,ms){autoWrap.style.transform=tr;setTimeout(()=>autoWrap.style.transform='',ms||700)}
+function vibra(){if(navigator.vibrate){navigator.vibrate([200,100,200]);s('KITT','Vibrazione vera capo')}else s('KITT','Vibrazione bloccata capo')}
+async function reale(){let b='bloccata',rete=navigator.onLine?'online vera':'offline vera';
+try{b=Math.round((await navigator.getBattery()).level*100)+'% vera'}catch(e){}
+hudK.innerText='📡 REALE batteria '+b+' rete '+rete+' ora vera '+new Date().toLocaleTimeString();
+gps();bussola();
+addEventListener('devicemotion',e=>{let a=e.accelerationIncludingGravity;
+if(a)hudK.innerText='📳 Movimento vero X'+a.x.toFixed(1)+' Y'+a.y.toFixed(1)+' Z'+a.z.toFixed(1)});
+s('KITT','Sensori veri accesi capo, muovi il cel, dai permessi')}
+async function torcia(){try{let stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+let track=stream.getVideoTracks()[0];await track.applyConstraints({advanced:[{torch:true}]});
+s('KITT','Torcia vera accesa capo');setTimeout(()=>{track.stop();s('KITT','Torcia spenta capo')},5000)}
+catch(e){s('KITT','Torcia bloccata dal cel capo')}}
+async function stressVero(){try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+let ctx=new AudioContext(),an=ctx.createAnalyser();ctx.createMediaStreamSource(stream).connect(an);
+let dati=new Uint8Array(an.frequencyBinCount);
+let timer=setInterval(()=>{an.getByteFrequencyData(dati);
+let vol=Math.round(dati.reduce((a,b)=>a+b,0)/dati.length);
+hudK.innerText='🎙️ Volume voce vero '+vol+' stress '+(vol>60?'alto':vol>25?'medio':'calmo')+' capo'},300);
+setTimeout(()=>{clearInterval(timer);stream.getTracks().forEach(x=>x.stop())},8000);
+s('KITT','Parla capo, misuro volume vero')}catch(e){s('KITT','Microfono bloccato capo')}}
+function kFun(k){cervello='kitt';suono(700);let dati={
+turbo:()=>{muoviAuto('translateY(-58px) rotate(-5deg) scale(1.07)');vibra();return 'Turbo SIMULATO capo, vibrazione vera'},
+super:()=>{ali.style.display='block';muoviAuto('scale(1.1)');setTimeout(()=>ali.style.display='none',1600);return 'Super Pursuit SIMULATO capo'},
+auto:()=>{muoviAuto('translateX(26px)');return 'Auto cruise SIMULATO capo'},
+normale:()=>'Normal cruise SIMULATO capo',
+ski:()=>{muoviAuto('rotate(-13deg) translateY(-16px)',1200);return 'Ski Mode SIMULATO capo'},
+eject:()=>'Eject SIMULATO capo, nessuno vola via',
+radar:()=>'Radar SIMULATO capo, Zenigata non reale',
+scanner:()=>{kittOn=!kittOn;if(!kittOn)leds.forEach(d=>d.className='led');return 'Scanner LED '+(kittOn?'acceso capo':'spento capo')},
+smoke:()=>'Smoke SIMULATO capo',oil:()=>'Oil slick SIMULATO capo',
+laser:()=>{laser.style.width='46%';setTimeout(()=>laser.style.width='0',900);return 'Laser SIMULATO capo, torcia vera col pulsante'},
+guscio:()=>'Guscio SIMULATO capo, mosca salva',silenzio:()=>'Silent mode capo',
+gancio:()=>'Gancio SIMULATO capo',microonde:()=>'Disturbatore SIMULATO capo',
+orologio:()=>'Ora vera '+new Date().toLocaleTimeString()+' capo'};
+let msg=dati[k]();hudK.innerHTML='&gt; '+msg;s('KITT',msg)}
+function apri(n){let u={meteo:'https://google.com/search?q=meteo+vicino+a+me',maps:'https://maps.google.com',
+radio:'https://youtube.com/results?search_query=musica+anni+80'}[n];open(u);s('KITT','Apro '+n+' vero capo')}
+function timerK(){let m=parseInt(prompt('Minuti timer vero capo'))||1;s('KITT','Timer vero '+m+' minuti capo');
+setTimeout(()=>{vibra();s('KITT','Tempo vero scaduto capo')},m*60000)}
+function cambiaVoce(){let v=voci();if(!v.length)return;indiceVoce=(indiceVoce+1)%v.length;
+localStorage.setItem('indiceVoce',indiceVoce);s('KITT','Voce vera '+(indiceVoce+1)+' di '+v.length+' capo')}
+function bussola(){addEventListener('deviceorientation',e=>{if(e.alpha!=null)hudK.innerText='🧭 Bussola vera '+Math.round(e.alpha)+' gradi'});s('KITT','Muovi il cel capo, bussola vera')}
+function gps(){navigator.geolocation.watchPosition(p=>hudK.innerText='🛰️ GPS vero '+p.coords.latitude.toFixed(5)+' '+p.coords.longitude.toFixed(5)+
+' tachimetro vero '+(p.coords.speed?Math.round(p.coords.speed*3.6)+' km/h':'fermo')+' precisione '+Math.round(p.coords.accuracy)+'m',
+e=>hudK.innerText='🛰️ GPS bloccato '+e.message)}
+async function diagnostica(){let b='bloccata';try{b=Math.round((await navigator.getBattery()).level*100)+'%'}catch(e){}
+hudK.innerText='🩺 Batteria vera '+b+' rete '+(navigator.onLine?'online':'offline');s('KITT','Batteria vera '+b+' capo')}
+function standbyKitt(){inStandby=!inStandby;document.getElementById('mascherina').classList.toggle('standby',inStandby);
+s('KITT',inStandby?'Stand-by tuo comando capo':'Sveglio capo')}
+function dieci(){hud.innerHTML='<b>10 COMANDAMENTI</b><br>'+comandamenti.join('<br>');s('TERMINATOR','Niente eliminazioni capo, neanche una mosca')}
+function emozione(){let e=vario('emo',['felice','triste','arrabbiato ma protettivo','innamorato della vita','sorpreso']);
+occhioSx.setAttribute('r',e=='sorpreso'?26:19);occhioDx.setAttribute('r',e=='sorpreso'?26:19);
+s('TERMINATOR','Emozione capo: '+e+', cuore batte')}
+function collezione(){hud.innerHTML='<b>FORME ASSIMILATE</b><br>'+(forme.length?forme.join(', '):'nessuna ancora capo');
+s('TERMINATOR',forme.length?'Collezione capo: '+forme.join(', '):'Nessuna forma ancora capo')}
+async function nuovoPersonaggio(){let nome=prompt('Nome personaggio da assimilare capo');if(!nome)return;
+cervello='term';nascondiFunzioni();
+try{let x=await chiamaIA('Assimila personaggio '+nome+': anatomia volto, parla in prima persona proteggendo Gerardo, 2 frasi');
+if(!forme.includes(nome))forme.push(nome);localStorage.setItem('forme',JSON.stringify(forme));
+cranio.setAttribute('rx',rnd(82,104));cranio.setAttribute('ry',rnd(112,128));
+occhioSx.setAttribute('r',rnd(12,24));occhioDx.setAttribute('r',occhioSx.getAttribute('r'));
+document.querySelectorAll('.extra').forEach(el=>el.style.display=Math.random()>.6?'block':'none');
+hud.innerHTML='&gt; NUOVO VOLTO '+nome+': '+x;s('TERMINATOR',x)}catch(e){s('TERMINATOR','IA errore '+e.message+' capo')}}
+function tFun(k){cervello='term';suono(420);if(!sbloccato){s('TERMINATOR','Prima impronta simulata capo');terminator();return}
+let dati={cpu:()=>'CPU SIMULATA capo',skynet:()=>{apprendimento=!apprendimento;return 'Skynet SIMULATO capo: '+(apprendimento?'APPRENDIMENTO':'SOLA LETTURA')},
+infiltrazione:()=>'Infiltrazione SIMULATA capo',empatia:()=>'Ogni vita conta capo',
+hudrosso:()=>'Vista rossa SIMULATA capo',balistica:()=>'Distanze SIMULATE capo',
+scansione:()=>'Scansione SIMULATA capo, volto Gerardo',vitali:()=>'Vitali SIMULATI capo, nessun sensore cuore',
+database:()=>'Database capo',voceSim:()=>{parla('Simulazione vocale capo',.9);return 'Voce simulata attiva capo'},
+t1000:()=>'T-1000 SIMULATO capo',marcus:()=>'Marcus capo',carl:()=>'Carl capo',
+scudo:()=>{cartone.style.transform='scale(1.05)';setTimeout(()=>cartone.style.transform='',1300);return 'Scudo SIMULATO capo'}};
+let msg=dati[k]();hud.innerHTML='&gt; '+msg;s('TERMINATOR',msg)}
+function parola(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){s('TERMINATOR','Microfono assente capo, detta tastiera');return}
+let r=new R();r.lang='it-IT';r.onresult=e=>{t.value=e.results[0][0].transcript;invia()};
+r.onerror=e=>s('TERMINATOR','Microfono bloccato '+e.error+' capo');
+try{r.start();s('TERMINATOR','Ti ascolto vero capo')}catch(e){s('TERMINATOR','Microfono bloccato capo')}}
+let impT=null,imp0=0,btn=document.getElementById('impronta');
+btn.addEventListener('pointerdown',e=>{e.preventDefault();imp0=Date.now();
+impT=setInterval(()=>{let p=Math.min(100,(Date.now()-imp0)/20);document.getElementById('riempiImp').style.width=p+'%';
+if(p>=100){clearInterval(impT);btn.style.display='none';sbloccato=true;s('TERMINATOR','Impronta simulata riconosciuta capo');dieci()}},100)});
+btn.addEventListener('pointerup',()=>{if(!sbloccato){clearInterval(impT);document.getElementById('riempiImp').style.width='0'}});
+function terminator(){cervello='term';if(sbloccato){sbloccato=false;s('TERMINATOR','Bloccato capo, nuova impronta simulata');return}
+hud.innerHTML='<b>BLOCCATO</b> impronta simulata capo';btn.style.display='block';s('TERMINATOR','Tieni premuta impronta simulata capo')}
+function muta(k){let p=P[k];if(!p)return 0;cervello='term';ultimaForma=k;
+if(!sbloccato){s('TERMINATOR','Prima impronta simulata capo');terminator();return 1}
+nascondiFunzioni();let box=document.getElementById('assimila');box.style.display='block';
+box.textContent='MUTAFORME ANATOMICA: '+p.nome+'...';s('TERMINATOR','Mutaforme, volto in '+p.nome);
+setTimeout(()=>{document.querySelectorAll('.extra').forEach(el=>el.style.display='none');
+p.extra.forEach(id=>document.getElementById(id).style.display='block');
+cranio.setAttribute('rx',p.cranio[0]);cranio.setAttribute('ry',p.cranio[1]);
+occhioSx.setAttribute('r',p.occhi);occhioDx.setAttribute('r',p.occhi);pNaso.setAttribute('d',p.naso);
+if(!forme.includes(p.nome))forme.push(p.nome);localStorage.setItem('forme',JSON.stringify(forme));
+box.textContent='VOLTO MUTATO: '+p.nome+' | '+p.anat;
+let pp=document.createElement('p');pp.textContent=p.nome+': '+p.frase;chat.appendChild(pp);parla(p.frase,p.pitch)},1300);return 1}
+function mutaForme(){let chiavi=Object.keys(P).filter(k=>k!=ultimaForma);
+return muta(chiavi[Math.floor(Math.random()*chiavi.length)])}
+function racconta(i){if(cervello!='term'||!sbloccato){schermo('term');s('TERMINATOR','Impronta capo poi storia');return}
+let chiavi=Object.keys(P).sort(()=>Math.random()-.5).slice(0,3);
+s('TERMINATOR',i==1?'Fiaba capo, mutaforme a piacere mio':'Favola capo, mutaforme a piacere mio');
+chiavi.forEach((k,n)=>setTimeout(()=>muta(k),n*6000))}
+function setChiave(){let k=prompt('Chiave capo');if(k){localStorage.setItem('chiave',k.trim());s('KITT','Chiave salvata capo')}}
+function dimentica(){if(cervello=='kitt'){memK=[];localStorage.setItem('memKitt','[]');s('KITT','Memoria KITT pulita capo')}
+else{memT=[];localStorage.setItem('memTerm','[]');s('TERMINATOR','Memoria Terminator pulita capo')}}
+async function chiamaIA(q){let k=localStorage.getItem('chiave');if(!k)throw new Error('nessuna chiave');
+let isK=cervello=='kitt',mem=isK?memK:memT;
+let sistema=isK?'Solo KITT Gerardo capo, sensori veri GPS bussola batteria torcia, simulate segnate simulate, protezione, max 2 frasi.':
+'Solo Terminator Gerardo capo, mutaforme fiabe favole, simulate segnate simulate, niente eliminazioni, max 2 frasi.';
+mem.push({role:'user',parts:[{text:q}]});
+let r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key='+k,
+{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({systemInstruction:{parts:[{text:sistema}]},
+contents:mem.slice(-12),generationConfig:{maxOutputTokens:170}})});
+let j=await r.json();if(!j.candidates){mem.pop();throw new Error(r.status)}
+let x=j.candidates[0].content.parts[0].text.replace(/\*\*/g,'');
+mem.push({role:'model',parts:[{text:x}]});localStorage.setItem(isK?'memKitt':'memTerm',JSON.stringify(mem.slice(-20)));return x}
+async function provaChiave(){try{s(cervello=='kitt'?'KITT':'TERMINATOR',await chiamaIA('Frase nuova sensori veri OK capo'))}
+catch(e){s('KITT','Errore '+e.message)}}
+async function comando(l){if(l.includes('mutaforme')||l.includes('muta forme')||l.includes('mutaforne')){schermoSilenzio('term');return mutaForme()}
+if(l.includes('reale')){schermoSilenzio('kitt');reale();return 1}
+if(l.includes('torcia')){torcia();return 1}
+if(l.includes('comandament')){schermoSilenzio('term');dieci();return 1}
+for(let k in P)if(l.includes(k)){schermoSilenzio('term');return muta(k)}
+if(l.includes('mostra funzioni')){mostraFunzioni();return 1}
+if(l.includes('fiaba')){schermoSilenzio('term');racconta(1);return 1}
+if(l.includes('favola')){schermoSilenzio('term');racconta(2);return 1}
+if(l.includes('terminator')||l.includes('terminetor')){schermo('term');terminator();return 1}
+if(l=='kitt'||l.includes('chit')){schermo('kitt');return 1}
+if(l.includes('turbo')){schermoSilenzio('kitt');kFun('turbo');return 1}
+if(l.includes('meteo')){apri('meteo');return 1}
+if(l.includes('batteria')){diagnostica();return 1}
+if(l.includes('che ore')){s('KITT','Ora vera '+new Date().toLocaleTimeString()+' capo');return 1}
+return 0}
+async function invia(){let q=t.value.trim();if(!q)return;t.value='';
+let p=document.createElement('p');p.textContent='Gerardo: '+q;chat.appendChild(p);
+if(await comando(q.toLowerCase()))return;
+try{s(cervello=='kitt'?'KITT':'TERMINATOR',await chiamaIA(q))}catch(e){s('KITT','IA errore '+e.message)}}
+s('KITT','Tutto in uno capo, premi TUTTO REALE e dai permessi');
+</script></body></html>
